@@ -1,0 +1,4 @@
+House,Total Energy (kWh),Water Heater (kWh),Remaining Energy (kWh),Heater Contribution (%),Peak Power (kW)
+House 1,13.82,4.12,9.69,29.85,5.17
+House 2,33.25,2.47,30.78,7.44,8.95
+House 3,12.66,4.28,8.39,33.76,5.12
