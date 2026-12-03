@@ -33,12 +33,15 @@ class player {
     double value;
 }
 
-// Adjust the timezone to Portland, OR.
+// Simulate a full 24-hour period.
 clock {
-	timezone PST8PDT;
-	starttime '2025-09-01 00:00:00';
-	stoptime '2025-09-01 23:59:00';
+    timezone PST8PDT;
+    starttime '2025-09-01 00:00:00';
+    stoptime '2025-09-02 00:00:00';
 }
+
+
+
 // IEEE 4 Node Feeder: Balanced step-down delta-delta
 
 object line_configuration {
@@ -181,12 +184,20 @@ object node {
 	nominal_voltage 4160;
 }
 
-object transformer{
-	name split_boi;
-	phases CS;
-	from Node4;
-	to mr_meter1;
-	configuration PoleTop;
+// Shared distribution transformer supplying all three houses
+object transformer {
+    name split_boi;
+    phases CS;
+    from Node4;
+    to mr_meter1;
+    configuration PoleTop;
+
+    // Record transformer input and output power and current
+    object recorder {
+        property power_in,power_out,current_in_C,current_out_A,current_out_B;
+        interval 60;
+        file "transformer_results.csv";
+    };
 }
 
 
@@ -195,4 +206,307 @@ object triplex_meter{
 	phases CS;
 	nominal_voltage 120;
 
+}
+
+// Residential service meters
+
+object triplex_meter {
+    name house1_meter;
+    phases CS;
+    nominal_voltage 120;
+}
+
+object triplex_meter {
+    name house2_meter;
+    phases CS;
+    nominal_voltage 120;
+}
+
+object triplex_meter {
+    name house3_meter;
+    phases CS;
+    nominal_voltage 120;
+}
+
+// Residential service connections
+
+object triplex_line {
+    name house1_line;
+    phases CS;
+    from mr_meter1;
+    to house1_meter;
+    length 1;
+    configuration triplex_line_config;
+}
+
+object triplex_line {
+    name house2_line;
+    phases CS;
+    from mr_meter1;
+    to house2_meter;
+    length 1;
+    configuration triplex_line_config;
+}
+
+object triplex_line {
+    name house3_line;
+    phases CS;
+    from mr_meter1;
+    to house3_meter;
+    length 1;
+    configuration triplex_line_config;
+}
+
+// =====================================================
+// TASK 1: HOUSEHOLD ELECTRICAL LOADS
+// =====================================================
+
+// Three triplex loads are used to represent the individual
+// electrical demand of each house, excluding water heating.
+//
+// Each load is connected to its respective triplex meter.
+// The demand is obtained from the provided CSV datasets,
+// which were converted into player files using Python.
+//
+// Initial load configuration:
+// Constant Power (CP) = 100%
+// Constant Current (CI) = 0%
+// Constant Impedance (CZ) = 0%
+// Power Factor = 0.95 lagging
+//
+// Assumption: Household demand is modeled across the
+// 240 V split-phase service.
+
+// -------------------- HOUSE 1 --------------------
+
+object triplex_load {
+    name house1_load;
+
+    // Connect load to House 1 service meter
+    parent house1_meter;
+    phases CS;
+    nominal_voltage 120;
+
+    // ZIP load fractions (must add up to 1)
+    power_fraction_12 1.0;
+    current_fraction_12 0.0;
+    impedance_fraction_12 0.0;
+
+    // Lagging power factor
+    power_pf_12 0.95;
+
+    // Update household demand using House 1 profile
+    object player {
+        property base_power_12;
+        file "players/house_1_power.player";
+    };
+}
+
+// -------------------- HOUSE 2 --------------------
+
+object triplex_load {
+    name house2_load;
+
+    // Connect load to House 2 service meter
+    parent house2_meter;
+    phases CS;
+    nominal_voltage 120;
+
+    // ZIP load fractions
+    power_fraction_12 1.0;
+    current_fraction_12 0.0;
+    impedance_fraction_12 0.0;
+
+    // Lagging power factor
+    power_pf_12 0.95;
+
+    // Update household demand using House 2 profile
+    object player {
+        property base_power_12;
+        file "players/house_2_power.player";
+    };
+}
+
+// -------------------- HOUSE 3 --------------------
+
+object triplex_load {
+    name house3_load;
+
+    // Connect load to House 3 service meter
+    parent house3_meter;
+    phases CS;
+    nominal_voltage 120;
+
+    // ZIP load fractions
+    power_fraction_12 1.0;
+    current_fraction_12 0.0;
+    impedance_fraction_12 0.0;
+
+    // Lagging power factor
+    power_pf_12 0.95;
+
+    // Update household demand using House 3 profile
+    object player {
+        property base_power_12;
+        file "players/house_3_power.player";
+    };
+}
+
+// ---------------- ELECTRIC WATER HEATERS ----------------
+
+// Each house has a 50-gallon electric water heater
+// connected to its respective triplex meter.
+// Water demand is supplied by the corresponding CSV
+// file in gallons per minute (GPM).
+
+// Residential parent for House 1 water heater.
+// Disable HVAC to avoid adding loads beyond the CSV profile.
+object house {
+    name house1;
+    parent house1_meter;
+    heating_system_type NONE;
+    cooling_system_type NONE;
+    auxiliary_system_type NONE;
+}
+
+// House 1 water heater
+object waterheater {
+    name house1_waterheater;
+    parent house1;
+
+    // Water heater specifications
+    location INSIDE;
+    heat_mode ELECTRIC;
+    tank_volume 50;
+    tank_setpoint 120;
+    thermostat_deadband 2;
+    heating_element_capacity 4.5;
+    inlet_water_temperature 60;
+    tank_UA 3.3;
+    temperature 120;
+
+    // Update water demand every minute
+    object player {
+        property water_demand;
+        file "water_draw_profiles/water_draw_1.csv";
+    };
+}
+
+// Residential parent for House 2 water heater.
+// Allows the water heater to draw power through the house meter.
+// Disable HVAC since household loads are provided by CSV profiles.
+object house {
+    name house2;
+    parent house2_meter;
+    heating_system_type NONE;
+    cooling_system_type NONE;
+    auxiliary_system_type NONE;
+}
+
+// House 2 water heater
+object waterheater {
+    name house2_waterheater;
+    parent house2;
+    location INSIDE;
+    heat_mode ELECTRIC;
+    tank_volume 50;
+    tank_setpoint 120;
+    thermostat_deadband 2;
+    heating_element_capacity 4.5;
+    inlet_water_temperature 60;
+    tank_UA 3.3;
+    temperature 120;
+
+    // House 2 water demand profile
+    object player {
+        property water_demand;
+        file "water_draw_profiles/water_draw_2.csv";
+    };
+}
+
+// Residential parent for House 3 water heater.
+// Allows the water heater to draw power through the house meter.
+// Disable HVAC since household loads are provided by CSV profiles.
+object house {
+    name house3;
+    parent house3_meter;
+    heating_system_type NONE;
+    cooling_system_type NONE;
+    auxiliary_system_type NONE;
+}
+
+// House 3 water heater
+object waterheater {
+    name house3_waterheater;
+   	parent house3;
+
+    location INSIDE;
+    heat_mode ELECTRIC;
+    tank_volume 50;
+    tank_setpoint 120;
+    thermostat_deadband 2;
+    heating_element_capacity 4.5;
+    inlet_water_temperature 60;
+    tank_UA 3.3;
+    temperature 120;
+
+    // House 3 water demand profile
+    object player {
+        property water_demand;
+        file "water_draw_profiles/water_draw_3.csv";
+    };
+}
+
+// ---------------- SIMULATION RECORDERS ----------------
+
+// Record water heater temperature, water demand,
+// electrical consumption, and heating element status.
+object recorder {
+    parent house1_waterheater;
+    property temperature,water_demand,actual_load,actual_power,demand,is_waterheater_on;
+    interval 60;
+    file "house1_waterheater_results.csv";
+}
+
+// Record total electrical consumption and service voltage
+// to verify that water heating is included in the power flow.
+object recorder {
+    parent house1_meter;
+    property measured_real_power,measured_reactive_power,voltage_12;
+    interval 60;
+    file "house1_meter_results.csv";
+}
+
+// Record House 2 water heater temperature, water demand,
+// electrical power consumption, and operating state.
+object recorder {
+    parent house2_waterheater;
+    property temperature,water_demand,actual_load,actual_power,demand,is_waterheater_on;
+    interval 60;
+    file "house2_waterheater_results.csv";
+}
+
+// Record House 2 total electrical consumption and service voltage.
+object recorder {
+    parent house2_meter;
+    property measured_real_power,measured_reactive_power,voltage_12;
+    interval 60;
+    file "house2_meter_results.csv";
+}
+
+// Record House 3 water heater temperature, water demand,
+// electrical power consumption, and operating state.
+object recorder {
+    parent house3_waterheater;
+    property temperature,water_demand,actual_load,actual_power,demand,is_waterheater_on;
+    interval 60;
+    file "house3_waterheater_results.csv";
+}
+
+// Record House 3 total electrical consumption and service voltage.
+object recorder {
+    parent house3_meter;
+    property measured_real_power,measured_reactive_power,voltage_12;
+    interval 60;
+    file "house3_meter_results.csv";
 }
