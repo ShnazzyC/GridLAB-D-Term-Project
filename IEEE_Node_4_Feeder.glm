@@ -320,6 +320,8 @@ object triplex_load {
 
     // Lagging power factor
     power_pf_12 0.95;
+    current_pf_12 0.95;
+    impedance_pf_12 0.95;
 
     // Update household demand using House 1 profile
     object player {
@@ -345,6 +347,8 @@ object triplex_load {
 
     // Lagging power factor
     power_pf_12 0.95;
+    current_pf_12 0.95;
+    impedance_pf_12 0.95;
 
     // Update household demand using House 2 profile
     object player {
@@ -370,7 +374,9 @@ object triplex_load {
 
     // Lagging power factor
     power_pf_12 0.95;
-
+    current_pf_12 0.95;
+    impedance_pf_12 0.95;
+    
     // Update household demand using House 3 profile
     object player {
         property base_power_12;
