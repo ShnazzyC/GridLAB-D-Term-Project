@@ -1,6 +1,8 @@
 import pandas as pd
 import matplotlib.pyplot as plt
 from pathlib import Path
+# Folder containing GridLAB-D simulation output files
+input_folder = Path("outputs")
 
 # Create a folder to store the generated graphs and tables
 output_folder = Path("results")
@@ -18,7 +20,7 @@ for i in range(1, 4):
 
     # Read the household meter results
     meter = pd.read_csv(
-        f"house{i}_meter_results.csv",
+        input_folder / f"house{i}_meter_results.csv",
         comment="#",
         header=None,
         names=["Time", "Real_Power", "Reactive_Power", "Voltage"]
@@ -26,7 +28,7 @@ for i in range(1, 4):
 
     # Read the water heater results
     heater = pd.read_csv(
-        f"house{i}_waterheater_results.csv",
+        input_folder / f"house{i}_waterheater_results.csv",
         comment="#",
         header=None,
         names=[

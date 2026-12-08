@@ -9,7 +9,7 @@ output_folder.mkdir(exist_ok=True)
 
 # Convert household real power (kW) to apparent
 # base power (VA) using a 0.95 lagging power factor.
-# and remove the CSV headers.
+# Remove the CSV headers.
 
 for i in range(1, 4):
 
@@ -25,7 +25,7 @@ for i in range(1, 4):
             for row in reader:
                 timestamp = row[0]
                 power_kw = float(row[1])
-                power_w = (power_kw * 1000)/0.95
+                power_va = (power_kw * 1000) / 0.95
 
                 destination.write(
                     f"{timestamp},{power_va:.6f}\n"

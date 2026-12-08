@@ -18,6 +18,32 @@
 
 
 #set profiler=1
+// =====================================================
+// INPUT AND OUTPUT FILE PATHS
+// =====================================================
+
+// Household electrical demand inputs
+#define HOUSE1_POWER_IN=players/house_1_power.player
+#define HOUSE2_POWER_IN=players/house_2_power.player
+#define HOUSE3_POWER_IN=players/house_3_power.player
+
+// Water demand inputs
+#define HOUSE1_WATER_IN=water_draw_profiles/water_draw_1.csv
+#define HOUSE2_WATER_IN=water_draw_profiles/water_draw_2.csv
+#define HOUSE3_WATER_IN=water_draw_profiles/water_draw_3.csv
+
+// Residential service meter outputs
+#define HOUSE1_METER_OUT=outputs/house1_meter_results.csv
+#define HOUSE2_METER_OUT=outputs/house2_meter_results.csv
+#define HOUSE3_METER_OUT=outputs/house3_meter_results.csv
+
+// Water heater outputs
+#define HOUSE1_WH_OUT=outputs/house1_waterheater_results.csv
+#define HOUSE2_WH_OUT=outputs/house2_waterheater_results.csv
+#define HOUSE3_WH_OUT=outputs/house3_waterheater_results.csv
+
+// Shared distribution transformer output
+#define TRANSFORMER_OUT=outputs/transformer_results.csv
 module tape;
 module powerflow {
 	solver_method NR;
@@ -196,7 +222,7 @@ object transformer {
     object recorder {
         property power_in,power_out,current_in_C,current_out_A,current_out_B;
         interval 60;
-        file "transformer_results.csv";
+        file "${TRANSFORMER_OUT}";
     };
 }
 
@@ -298,7 +324,7 @@ object triplex_load {
     // Update household demand using House 1 profile
     object player {
         property base_power_12;
-        file "players/house_1_power.player";
+        file "${HOUSE1_POWER_IN}";
     };
 }
 
@@ -323,7 +349,7 @@ object triplex_load {
     // Update household demand using House 2 profile
     object player {
         property base_power_12;
-        file "players/house_2_power.player";
+        file "${HOUSE2_POWER_IN}";
     };
 }
 
@@ -348,7 +374,7 @@ object triplex_load {
     // Update household demand using House 3 profile
     object player {
         property base_power_12;
-        file "players/house_3_power.player";
+        file "${HOUSE3_POWER_IN}";
     };
 }
 
@@ -388,7 +414,7 @@ object waterheater {
     // Update water demand every minute
     object player {
         property water_demand;
-        file "water_draw_profiles/water_draw_1.csv";
+        file "${HOUSE1_WATER_IN}";
     };
 }
 
@@ -420,7 +446,7 @@ object waterheater {
     // House 2 water demand profile
     object player {
         property water_demand;
-        file "water_draw_profiles/water_draw_2.csv";
+        file "${HOUSE2_WATER_IN}";
     };
 }
 
@@ -453,7 +479,7 @@ object waterheater {
     // House 3 water demand profile
     object player {
         property water_demand;
-        file "water_draw_profiles/water_draw_3.csv";
+        file "${HOUSE3_WATER_IN}";
     };
 }
 
@@ -465,7 +491,7 @@ object recorder {
     parent house1_waterheater;
     property temperature,water_demand,actual_load,actual_power,demand,is_waterheater_on;
     interval 60;
-    file "house1_waterheater_results.csv";
+    file "${HOUSE1_WH_OUT}";
 }
 
 // Record total electrical consumption and service voltage
@@ -474,7 +500,7 @@ object recorder {
     parent house1_meter;
     property measured_real_power,measured_reactive_power,voltage_12;
     interval 60;
-    file "house1_meter_results.csv";
+    file "${HOUSE1_METER_OUT}";
 }
 
 // Record House 2 water heater temperature, water demand,
@@ -483,7 +509,7 @@ object recorder {
     parent house2_waterheater;
     property temperature,water_demand,actual_load,actual_power,demand,is_waterheater_on;
     interval 60;
-    file "house2_waterheater_results.csv";
+    file "${HOUSE2_WH_OUT}";
 }
 
 // Record House 2 total electrical consumption and service voltage.
@@ -491,7 +517,7 @@ object recorder {
     parent house2_meter;
     property measured_real_power,measured_reactive_power,voltage_12;
     interval 60;
-    file "house2_meter_results.csv";
+    file "${HOUSE2_METER_OUT}";
 }
 
 // Record House 3 water heater temperature, water demand,
@@ -500,7 +526,7 @@ object recorder {
     parent house3_waterheater;
     property temperature,water_demand,actual_load,actual_power,demand,is_waterheater_on;
     interval 60;
-    file "house3_waterheater_results.csv";
+    file "${HOUSE3_WH_OUT}";
 }
 
 // Record House 3 total electrical consumption and service voltage.
@@ -508,5 +534,5 @@ object recorder {
     parent house3_meter;
     property measured_real_power,measured_reactive_power,voltage_12;
     interval 60;
-    file "house3_meter_results.csv";
+    file "${HOUSE3_METER_OUT}";
 }
