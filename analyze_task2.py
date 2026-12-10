@@ -4,12 +4,13 @@ import pandas as pd
 import matplotlib.pyplot as plt
 
 ROOT = Path(__file__).resolve().parent
+INPUT = ROOT / "outputs" / "zip" / "CP"
 OUT = ROOT / "results" / "task2"
 OUT.mkdir(parents=True, exist_ok=True)
 
 
 def read_results(filename):
-    df = pd.read_csv(ROOT / filename, comment="#", header=None)
+    df = pd.read_csv(INPUT / filename, comment="#", header=None)
     df.index = pd.to_datetime(df.pop(0).str.slice(0, 19))
 
     if df.index.has_duplicates:
