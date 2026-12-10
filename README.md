@@ -32,6 +32,7 @@ python3 -m pip install numpy pandas matplotlib
 - Recording interval: 60 seconds
 - Time zone: PST8PDT
 - Residential service voltage: 120/240 V
+- ZIP simulation random seed: 12345
 
 ## Task 1: Baseline Model
 
